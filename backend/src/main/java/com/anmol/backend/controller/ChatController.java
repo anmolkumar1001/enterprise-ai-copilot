@@ -2,6 +2,7 @@ package com.anmol.backend.controller;
 
 import com.anmol.backend.dto.ChatRequest;
 import com.anmol.backend.entity.Chat;
+import com.anmol.backend.service.AIService;
 import com.anmol.backend.service.ChatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -15,6 +16,9 @@ public class ChatController {
 
     @Autowired
     private ChatService chatService;
+
+    @Autowired
+    private AIService aiService;
 
     @PostMapping("/sessions/{sessionId}/messages")
     public Chat createChat(@PathVariable Long sessionId, @RequestBody ChatRequest request, Authentication authentication) {
@@ -60,5 +64,12 @@ public class ChatController {
     @PutMapping("/{id}/dislike")
     public Chat dislikeMessage(@PathVariable Long id) {
         return chatService.dislikeMessage(id);
+    }
+
+
+    @GetMapping("/memory-test/{sessionId}")
+    public String memoryTest(@PathVariable Long sessionId, @RequestParam String message) {
+
+        return aiService.chatWithMemory(sessionId, message);
     }
 }

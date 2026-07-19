@@ -29,6 +29,7 @@ public class ChatSessionService {
 
         session.setTitle(request.getTitle());
         session.setCreatedAt(LocalDateTime.now());
+        session.setUpdatedAt(LocalDateTime.now());
         session.setUser(user);
 
         return chatSessionRepository.save(session);
@@ -39,7 +40,9 @@ public class ChatSessionService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        return chatSessionRepository.findByUserOrderByCreatedAtDesc(user);
+//          return chatSessionRepository.findByUserOrderByCreatedAtDesc(user);
+        return chatSessionRepository
+                .findByUserOrderByPinnedDescUpdatedAtDesc(user);
     }
 
     public ChatSession getSessionById(Long sessionId) {
@@ -55,6 +58,18 @@ public class ChatSessionService {
                 .orElseThrow(() -> new RuntimeException("Session not found"));
 
         session.setTitle(title);
+        session.setUpdatedAt(LocalDateTime.now());
+
+        return chatSessionRepository.save(session);
+    }
+
+    public ChatSession togglePin(Long sessionId) {
+
+        ChatSession session = chatSessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
+
+        session.setPinned(!session.isPinned());
+        session.setUpdatedAt(LocalDateTime.now());
 
         return chatSessionRepository.save(session);
     }

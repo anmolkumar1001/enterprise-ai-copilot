@@ -100,21 +100,22 @@ function ChatWindow({ sessionId, setRefreshSessions, theme, setTheme }) {
         // ... and so on
     };
 
-    const sendMessage = async (message) => {
+    const sendMessage = async (message, currentSessionId = sessionId) => {
 
-        if(!sessionId) {
+
+        console.log("Session:", currentSessionId);
+
+        if(!currentSessionId) {
             alert("Please create a new chat first.");
             return;
         }
-
-        console.log("Message:", message);
 
         setLoading(true);
 
         try {
 
             const response = await api.post(
-                `/chat/sessions/${sessionId}/messages`,
+                `/chat/sessions/${currentSessionId}/messages`,
                 {
                     title: "Chat",
                     message: message
@@ -840,7 +841,12 @@ function ChatWindow({ sessionId, setRefreshSessions, theme, setTheme }) {
                     boxShadow: "0 -2px 8px rgba(0,0,0,0.08)"
                 }}
             >
-                <MessageInput onSend={sendMessage} />
+                <MessageInput
+                    onSend={(msg) =>
+                        sendMessage(msg, sessionId)
+                    }
+                    sessionId={sessionId}
+                />
             </div>
 
         </div>

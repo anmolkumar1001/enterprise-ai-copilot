@@ -1,5 +1,8 @@
 package com.anmol.backend.service;
 
+import com.anmol.backend.ai.Assistant;
+import com.anmol.backend.ai.MemoryAssistant;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -12,6 +15,9 @@ public class AIService {
 
     @Value("${groq.api.key}")
     private String apiKey;
+
+    @Autowired
+    private MemoryAssistant memoryAssistant;
 
     private final RestTemplate restTemplate = new RestTemplate();
 
@@ -117,5 +123,23 @@ public class AIService {
 
             return "Failed to generate AI response";
         }
+    }
+
+    public String chatWithMemory(Long sessionId, String message) {
+
+        return memoryAssistant.chat(sessionId, "", message);
+    }
+
+    public String chatWithMemoryAndDocument(
+            Long sessionId,
+            String documentContext,
+            String message
+    ) {
+
+        return memoryAssistant.chat(
+                sessionId,
+                documentContext,
+                message
+        );
     }
 }

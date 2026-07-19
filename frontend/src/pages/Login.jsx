@@ -35,7 +35,7 @@ function Login() {
 
             localStorage.setItem("token", response.data);
 
-            console.log(response.data);
+            //console.log(response.data);
 
             navigate("/chat");
         }

@@ -36,7 +36,8 @@ function Sidebar({ selectedSessionId, setSelectedSessionId, refreshSessions, sid
                 title: "New Chat"
             });
 
-            setSessions(prev => [...prev, response.data]);
+            // setSessions(prev => [...prev, response.data]);
+            loadSessions();
 
             setSelectedSessionId(response.data.id);
 
@@ -82,17 +83,36 @@ function Sidebar({ selectedSessionId, setSelectedSessionId, refreshSessions, sid
 
             await api.put(`/sessions/${sessionId}/rename?title=${encodeURIComponent(newTitle)}`);
 
-            setSessions(prev => 
-                prev.map(session => 
-                    session.id === sessionId ? {...session, title: newTitle} : session
-                )
-            );
+            // setSessions(prev => 
+            //     prev.map(session => 
+            //         session.id === sessionId ? {...session, title: newTitle} : session
+            //     )
+            // );
+
+            loadSessions();
         }
         catch(error) {
 
             console.error(error);
 
             alert("Failed to rename session");
+        }
+    };
+
+    const togglePin = async(sessionId) => {
+
+        // console.log("TOKEN =", localStorage.getItem("token"));
+
+        try {
+
+            await api.put(`/sessions/${sessionId}/pin`);
+
+            loadSessions();
+        }
+        catch(error) {
+
+            console.error(error);
+            alert("Failed to update pin");
         }
     };
 
@@ -250,6 +270,7 @@ function Sidebar({ selectedSessionId, setSelectedSessionId, refreshSessions, sid
                         onClick={() => setSelectedSessionId(session.id)}
                     >
 
+                        {session.pinned && "📌 "}
                         {session.title}
                     </span>
 
@@ -261,6 +282,22 @@ function Sidebar({ selectedSessionId, setSelectedSessionId, refreshSessions, sid
                             gap: "5px"
                         }}
                     >
+
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                togglePin(
+                                    session.id
+                                );
+                            }}
+                            style={{
+                                border: "none",
+                                background: "transparent",
+                                cursor: "pointer"
+                            }}
+                        >
+                            {session.pinned ? "📍" : "📌"}
+                        </button>
 
                         <button
                             onClick={(e) => {

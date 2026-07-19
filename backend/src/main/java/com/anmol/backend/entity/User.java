@@ -39,4 +39,12 @@ public class User {
     // Also avoids sending all chat history whenever User is returned in an API response
     @JsonIgnore
     private List<Chat> chats;
+
+    @OneToMany(
+            mappedBy = "user",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @JsonIgnore
+    private List<ChatSession> sessions;
 }

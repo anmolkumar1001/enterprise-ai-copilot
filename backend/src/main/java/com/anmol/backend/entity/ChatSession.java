@@ -26,6 +26,11 @@ public class ChatSession {
 
     private LocalDateTime createdAt;
 
+    private LocalDateTime updatedAt;
+
+    @Column(nullable = false)
+    private boolean pinned = false;
+
     @ManyToOne
     @JoinColumn(name = "user_id")
     @JsonIgnore
@@ -46,4 +51,20 @@ public class ChatSession {
     )
     @JsonIgnore
     private List<Chat> chats;
+
+    @OneToMany(
+            mappedBy = "session",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @JsonIgnore
+    private List<Document> documents;
+
+    @OneToMany(
+            mappedBy = "session",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @JsonIgnore
+    private List<DocumentChunk> documentChunks;
 }

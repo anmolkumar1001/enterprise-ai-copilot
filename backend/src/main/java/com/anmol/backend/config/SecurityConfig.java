@@ -3,7 +3,7 @@ package com.anmol.backend.config;
 import com.anmol.backend.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.*;
-import org.springframework.security.config.Customizer;
+//import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.*;
@@ -33,9 +33,9 @@ public class SecurityConfig {
 
                         .anyRequest()
                         .authenticated()
-                )
+                );
 
-                .httpBasic(Customizer.withDefaults());
+//                .httpBasic(Customizer.withDefaults());
 
         http.addFilterBefore(
                 jwtFilter,

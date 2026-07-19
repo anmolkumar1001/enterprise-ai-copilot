@@ -1,8 +1,111 @@
-import { useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
-function MessageInput({ onSend }) {
+function MessageInput({ onSend, sessionId }) {
 
     const [message, setMessage] = useState("");
+
+    const [isListening, setIsListening] = useState(false);
+    const [recognition, setRecognition] = useState(null);
+
+    // Stores latest sessionId value
+    // Needed because speech callbacks keep old values (stale closure problem)
+    const sessionRef = useRef(sessionId);
+    const onSendRef = useRef(onSend);
+
+    /*
+       Whenever session changes,
+       update ref with latest value.
+    */
+    useEffect(() => {
+        sessionRef.current = sessionId;
+        onSendRef.current = onSend;
+    }, [sessionId, onSend]);
+
+    /*
+       Create SpeechRecognition object only once
+       when component loads.
+    */
+    useEffect(() => {
+
+        if(!("webkitSpeechRecognition" in window)) {
+            console.log("Speech Recognition not supported");
+            return;
+        }
+
+        // Create speech recognition instance
+        const speechRecognition = new window.webkitSpeechRecognition();
+
+        // Stop automatically after one sentence
+        speechRecognition.continuous = false;
+
+        // Don't return partial text while speaking
+        speechRecognition.interimResults = false;
+
+        // Language used for speech recognition
+        speechRecognition.lang = "en-US";
+
+        /*
+           Triggered when user finishes speaking
+           and browser converts speech to text.
+        */
+        speechRecognition.onresult = (event) => {
+
+            // Extract spoken text
+            const transcript = event.results[0][0].transcript;
+
+            // Show text inside input box
+            setMessage(transcript);
+
+            setTimeout(() => {
+
+                console.log("Current session:", sessionRef.current);
+
+                // Send only if session exists
+                if (sessionRef.current) {
+                    onSendRef.current(transcript);
+                }
+
+                setMessage("");
+                
+            }, 300);
+        };
+
+        speechRecognition.onstart = () => {
+            setIsListening(true);
+        };
+
+        speechRecognition.onend = () => {
+            setIsListening(false);
+        };
+
+        speechRecognition.onerror = (event) => {
+
+            if(event.error === "not-allowed") {
+                alert("Please allow microphone access.");
+            }
+            setIsListening(false);
+        };
+
+        setRecognition(speechRecognition);
+
+    }, []);
+
+    const handleVoiceInput = () => {
+
+        // console.log("MessageInput SessionId:", sessionId);
+
+        if(!recognition) {
+            alert("Voice input not supported.");
+            return;
+        }
+
+        if(isListening) {
+            recognition.stop();
+        }
+        else {
+            recognition.start();
+        }
+    };
 
     const handleSend = () => {
 
@@ -44,6 +147,28 @@ function MessageInput({ onSend }) {
                     outline: "none"
                 }}
             />
+
+            <button
+                onClick={handleVoiceInput}
+                disabled={!sessionId}
+                style={{
+                    padding: "12px",
+                    borderRadius: "10px",
+                    border: "none",
+                    background:
+                        !sessionId
+                            ? "#64748b"
+                            : isListening
+                                ? "#dc2626"
+                                : "#10b981",
+                    color: "white",
+                    fontSize: "18px",
+                    opacity: !sessionId ? 0.7 : 1,
+                    cursor: !sessionId ? "not-allowed" : "pointer"
+                }}
+            >
+                {isListening ? "⏹️" : "🎤"}
+            </button>
 
             <button
                 onClick={handleSend}

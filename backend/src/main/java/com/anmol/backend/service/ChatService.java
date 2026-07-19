@@ -41,39 +41,82 @@ public class ChatService {
         ChatSession session = chatSessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session not found"));
 
-        // Load previous chats in this session
-        List<Chat> previousChats = chatRepository.findBySessionOrderByCreatedAtAsc(session);
+//        // Load previous chats in this session
+//        List<Chat> previousChats = chatRepository.findBySessionOrderByCreatedAtAsc(session);
+//
+//        // Build conversation history
+//        List<java.util.Map<String, String>> messages = new java.util.ArrayList<>();
+//
+//        for(Chat oldChat : previousChats) {
+//
+//            messages.add(java.util.Map.of(
+//                    "role", "user",
+//                    "content", oldChat.getUserMessage()
+//            ));
+//
+//            messages.add(java.util.Map.of(
+//                    "role", "assistant",
+//                    "content", oldChat.getAiResponse()
+//            ));
+//        }
+//
+//        // Add current user message
+//        messages.add(
+//                java.util.Map.of(
+//                        "role", "user",
+//                        "content", request.getMessage()
+//                )
+//        );
+//
+//        // call Groq with full history
+////        String aiResponse = aiService.getResponse(messages);
+//
+//        String documentContext = documentService.getDocumentContentBySession(sessionId);
+//
+////        String aiResponse = aiService.getResponse(messages, documentContext);
 
-        // Build conversation history
-        List<java.util.Map<String, String>> messages = new java.util.ArrayList<>();
+        String question =
+                request.getMessage().toLowerCase();
 
-        for(Chat oldChat : previousChats) {
+        String documentContext;
 
-            messages.add(java.util.Map.of(
-                    "role", "user",
-                    "content", oldChat.getUserMessage()
-            ));
+        if (
+                question.contains("document")
+                        || question.contains("pdf")
+                        || question.contains("resume")
+                        || question.contains("uploaded")
+                        || question.contains("summary")
+                        || question.contains("summarize")
+                        || question.contains("notes")
+                        || question.contains("all information")
+                        || question.contains("tell me about")
+        ) {
 
-            messages.add(java.util.Map.of(
-                    "role", "assistant",
-                    "content", oldChat.getAiResponse()
-            ));
+            documentContext =
+                    documentService
+                            .getDocumentContentBySession(
+                                    sessionId
+                            );
+        }
+        else {
+
+            documentContext =
+                    documentService
+                            .getRelevantChunks(
+                                    sessionId,
+                                    request.getMessage()
+                            );
         }
 
-        // Add current user message
-        messages.add(
-                java.util.Map.of(
-                        "role", "user",
-                        "content", request.getMessage()
-                )
-        );
+        System.out.println("Relevant Chunks:");
+        System.out.println(documentContext);
 
-        // call Groq with full history
-//        String aiResponse = aiService.getResponse(messages);
-
-        String documentContext = documentService.getDocumentContentBySession(sessionId);
-
-        String aiResponse = aiService.getResponse(messages, documentContext);
+        String aiResponse =
+                aiService.chatWithMemoryAndDocument(
+                        sessionId,
+                        documentContext,
+                        request.getMessage()
+                );
 
         Chat chat = new Chat();
 
@@ -99,9 +142,12 @@ public class ChatService {
             }
 
             session.setTitle(title);
-
-            chatSessionRepository.save(session);
         }
+
+        // Update session activity time whenever a new message is sent
+        session.setUpdatedAt(LocalDateTime.now());
+
+        chatSessionRepository.save(session);
 
         return chatRepository.save(chat);
     }
@@ -169,6 +215,10 @@ public class ChatService {
                 aiService.getResponse(messages, documentContext);
 
         chat.setAiResponse(newResponse);
+
+        chat.getSession().setUpdatedAt(LocalDateTime.now());
+
+        chatSessionRepository.save(chat.getSession());
 
         return chatRepository.save(chat);
     }

@@ -4,6 +4,7 @@ import com.anmol.backend.dto.CreateSessionRequest;
 import com.anmol.backend.entity.ChatSession;
 import com.anmol.backend.service.ChatSessionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,8 +51,18 @@ public class ChatSessionController {
         return chatSessionService.renameSession(id, title);
     }
 
+    @PutMapping("/{id}/pin")
+    public ResponseEntity<?> togglePin(@PathVariable Long id) {
+
+        chatSessionService.togglePin(id);
+
+        return ResponseEntity.ok("Pin updated");
+    }
+
     @DeleteMapping("/{id}")
     public String deleteSession(@PathVariable Long id) {
+
+//        System.out.println("DELETE SESSION HIT: " + id);
 
         chatSessionService.deleteSession(id);
 
