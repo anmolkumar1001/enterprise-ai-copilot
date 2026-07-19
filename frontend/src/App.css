@@ -13,7 +13,6 @@
     top: 0;
     height: 100%;
     z-index: 1000;
-
     transform: translateX(-100%);
   }
 
@@ -23,5 +22,19 @@
 
   h1 {
     font-size: 2rem;
+  }
+
+  /* Message Input Responsive */
+  .message-input-container {
+    gap: 6px !important;
+  }
+
+  .message-input-container input {
+    font-size: 14px !important;
+    padding: 10px !important;
+  }
+
+  .message-input-container button {
+    padding: 10px !important;
   }
 }

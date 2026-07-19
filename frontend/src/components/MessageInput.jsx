@@ -121,11 +121,13 @@ function MessageInput({ onSend, sessionId }) {
 
     return (
         <div
+            className="message-input-container"
             style={{
                 display: "flex",
                 width: "100%",
-                gap: "10px",
-                alignItems: "center"
+                gap: "8px",
+                alignItems: "center",
+                flexWrap: "nowrap"
             }}
         >
             <input
@@ -140,6 +142,7 @@ function MessageInput({ onSend, sessionId }) {
                 placeholder="Ask anything..."
                 style={{
                     flex: 1,
+                    minWidth: 0,
                     padding: "12px",
                     borderRadius: "10px",
                     border: "1px solid #555",
@@ -152,7 +155,8 @@ function MessageInput({ onSend, sessionId }) {
                 onClick={handleVoiceInput}
                 disabled={!sessionId}
                 style={{
-                    padding: "12px",
+                    padding: "10px",
+                    minWidth: "45px",
                     borderRadius: "10px",
                     border: "none",
                     background:
@@ -162,7 +166,7 @@ function MessageInput({ onSend, sessionId }) {
                                 ? "#dc2626"
                                 : "#10b981",
                     color: "white",
-                    fontSize: "18px",
+                    fontSize: "16px",
                     opacity: !sessionId ? 0.7 : 1,
                     cursor: !sessionId ? "not-allowed" : "pointer"
                 }}
@@ -173,13 +177,14 @@ function MessageInput({ onSend, sessionId }) {
             <button
                 onClick={handleSend}
                 style={{
-                    padding: "12px 20px",
+                    padding: "10px 14px",
                     borderRadius: "10px",
                     border: "none",
                     background: "#2563eb",
                     color: "white",
                     cursor: "pointer",
-                    fontWeight: "bold"
+                    fontWeight: "bold",
+                    whiteSpace: "nowrap",
                 }}
             >
                 Send
