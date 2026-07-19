@@ -177,3 +177,12 @@ npm run dev
 * Multi-document RAG
 * Image Upload Support
 
+---
+
+## Live Demo
+
+Frontend:
+[https://enterprise-ai-copilot.vercel.app](https://enterprise-ai-copilot-two.vercel.app/)
+
+Backend API:
+[https://enterprise-ai-copilot.onrender.com](https://enterprise-ai-copilot-eruf.onrender.com/)
