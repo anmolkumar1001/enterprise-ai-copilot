@@ -24,7 +24,8 @@ public class LangChainConfig {
                 OpenAiChatModel.builder()
                         .apiKey(apiKey)
                         .baseUrl("https://api.groq.com/openai/v1")
-                        .modelName("llama-3.3-70b-versatile")
+                        .modelName("openai/gpt-oss-120b")
+                        // .modelName("llama-3.3-70b-versatile")
                         .build();
 
         return AiServices.builder(MemoryAssistant.class)

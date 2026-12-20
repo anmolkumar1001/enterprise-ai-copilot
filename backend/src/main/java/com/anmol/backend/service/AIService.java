@@ -83,7 +83,8 @@ public class AIService {
 
         body.put(
                 "model",
-                "llama-3.3-70b-versatile"
+                // "llama-3.3-70b-versatile"
+                "openai/gpt-oss-120b"
         );
 
         body.put(
